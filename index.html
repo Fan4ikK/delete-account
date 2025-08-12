@@ -26,6 +26,27 @@
     .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#06b6d4);color:white;font-weight:700;border:none;cursor:pointer}
     .small{font-size:13px;color:var(--muted)}
     footer{margin-top:14px;font-size:13px;color:var(--muted)}
+    #copyBtn {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.3s, color 0.3s;
+    }
+    #copyBtn:hover {
+      background: var(--accent);
+      color: white;
+    }
+    #copyMsg {
+      display: none;
+      color: #7c3aed;
+      margin-top: 6px;
+      font-size: 13px;
+    }
     @media (max-width:880px){.grid{grid-template-columns:1fr}.logo{width:56px;height:56px}}
   </style>
 </head>
@@ -63,7 +84,9 @@
             <textarea id="reason" name="reason" placeholder="Например: хочу удалить аккаунт"></textarea>
             <label class="small"><input id="confirmBox" type="checkbox" required /> Подтверждаю, что это мой аккаунт и прошу удалить все данные.</label>
             <button class="btn" type="submit">Отправить запрос на удаление</button>
-            <div class="small">После отправки откроется почтовое приложение с письмом на <strong>fan4igames@gmail.com</strong>. Если не открылось — отправьте вручную.</div>
+            <button type="button" id="copyBtn">Скопировать письмо</button>
+            <div id="copyMsg" class="small">Письмо скопировано в буфер обмена!</div>
+            <div class="small">После отправки откроется почтовое приложение с письмом на <strong>fan4igames@gmail.com</strong>. Если не открылось — отправьте вручную или используйте кнопку «Скопировать письмо».</div>
           </form>
         </aside>
       </div>
@@ -71,19 +94,58 @@
   </div>
   <script>
     function sendMail(){
-      var email = encodeURIComponent(document.getElementById('userEmail').value.trim());
-      var nick = encodeURIComponent(document.getElementById('username').value.trim());
-      var reason = encodeURIComponent(document.getElementById('reason').value.trim());
+      var email = document.getElementById('userEmail').value.trim();
+      var nick = document.getElementById('username').value.trim();
+      var reason = document.getElementById('reason').value.trim();
       if(!email) return false;
-      var subject = encodeURIComponent('Request to delete account — Fan4iGames');
-      var body = 'Здравствуйте%0A%0AЯ прошу удалить мой аккаунт в Fan4iGames.%0A%0AEmail: ' + email + '%0A';
-      if(nick) body += 'Ник: ' + nick + '%0A';
-      if(reason) body += 'Причина: ' + reason + '%0A';
-      body += '%0AЯ подтверждаю, что это мой аккаунт и прошу удалить все данные.%0A%0AСпасибо.';
-      window.location.href = 'mailto:fan4igames@gmail.com?subject=' + subject + '&body=' + body;
-      setTimeout(function(){ alert('Если почтовый клиент не открылся, отправьте письмо вручную на fan4igames@gmail.com'); },800);
+
+      var subject = 'Request to delete account — Fan4iGames';
+      var body = 'Здравствуйте\n\nЯ прошу удалить мой аккаунт в Fan4iGames.\n\nEmail: ' + email + '\n';
+      if(nick) body += 'Ник: ' + nick + '\n';
+      if(reason) body += 'Причина: ' + reason + '\n';
+      body += '\nЯ подтверждаю, что это мой аккаунт и прошу удалить все данные.\n\nСпасибо.';
+
+      var mailtoLink = 'mailto:fan4igames@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      
+      // Пытаемся открыть почтовый клиент
+      window.location.href = mailtoLink;
+
+      setTimeout(function(){
+        alert('Если почтовый клиент не открылся, попробуйте отправить письмо вручную или воспользуйтесь кнопкой "Скопировать письмо".');
+      }, 800);
+
       return false;
     }
+
+    document.getElementById('copyBtn').addEventListener('click', function(){
+      var email = document.getElementById('userEmail').value.trim();
+      var nick = document.getElementById('username').value.trim();
+      var reason = document.getElementById('reason').value.trim();
+      if(!email){
+        alert('Пожалуйста, заполните Email');
+        return;
+      }
+
+      var text = `Здравствуйте
+
+Я прошу удалить мой аккаунт в Fan4iGames.
+
+Email: ${email}
+${nick ? 'Ник: ' + nick : ''}
+${reason ? 'Причина: ' + reason : ''}
+
+Я подтверждаю, что это мой аккаунт и прошу удалить все данные.
+
+Спасибо.`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        var msg = document.getElementById('copyMsg');
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 3000);
+      }).catch(() => {
+        alert('Не удалось скопировать текст. Пожалуйста, скопируйте вручную.');
+      });
+    });
   </script>
 </body>
 </html>
